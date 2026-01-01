@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Connexion Admin - AAB</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .login-logo {
+            width: 120px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        .login-title {
+            color: var(--dark-color);
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .login-subtitle {
+            color: var(--text-color);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .security-notice {
+            background: #e8f5e8;
+            border: 1px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: left;
+            font-size: 0.85rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .security-notice strong {
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-color);
+            background: var(--white);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(148, 204, 19, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-input::placeholder {
+            color: #999;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(148, 204, 19, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .attempts-warning {
+            color: #dc3545;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            display: none;
+            background: #ffe6e6;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border-left: 3px solid #dc3545;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 25px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .back-link:hover {
+            color: var(--secondary-color);
+            background: rgba(148, 204, 19, 0.1);
+            text-decoration: none;
+            transform: translateX(-5px);
+        }
+
+        .default-password-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .default-password-info strong {
+            color: #856404;
+        }
+
+        /* Animation de chargement */
+        .loading {
+            position: relative;
+            color: transparent !important;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--white);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Styles pour les notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideInRight 0.3s ease;
+            max-width: 350px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.success {
+            background: #28a745;
+            border-left: 4px solid #1e7e34;
+        }
+
+        .notification.error {
+            background: #dc3545;
+            border-left: 4px solid #c82333;
+        }
+
+        .notification.warning {
+            background: #ffc107;
+            color: #856404;
+            border-left: 4px solid #e0a800;
+        }
+
+        .notification.info {
+            background: #17a2b8;
+            border-left: 4px solid #138496;
+        }
+
+        .notification i {
+            font-size: 1.2rem;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .login-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Effet de focus amélioré */
+        .form-input:focus {
+            animation: inputFocus 0.3s ease;
+        }
+
+        @keyframes inputFocus {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <img src="./assets/images/aab-logo-web.jpg" alt="AAB" class="login-logo">
+            <h1 class="login-title">Espace Administrateur</h1>
+            <p class="login-subtitle">Connectez-vous pour gérer votre site</p>
+            
+            <div class="security-notice">
+                <strong><i class="fas fa-shield-alt"></i> Sécurité</strong>
+                <p>Pour des raisons de sécurité, changez le mot de passe par défaut après votre première connexion.</p>
+            </div>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label class="form-label">Mot de passe administrateur</label>
+                    <input type="password" class="form-input" id="password" placeholder="Entrez votre mot de passe" required autocomplete="current-password">
+                    <div class="attempts-warning" id="attemptsWarning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Tentatives restantes: <span id="attemptsLeft">3</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Se connecter
+                </button>
+            </form>
+
+            <div class="default-password-info">
+                <strong>Mot de passe par défaut : 1234</strong>
+            </div>
+
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Retour au site principal
+            </a>
+        </div>
+    </div>
+
+    <script>
+        class SecureAuth {
+            constructor() {
+                this.attemptsKey = 'loginAttempts';
+                this.lockUntilKey = 'loginLockUntil';
+                this.maxAttempts = 3;
+                this.lockTime = 15 * 60 * 1000; // 15 minutes
+                this.isLoading = false;
+            }
+
+            init() {
+                this.checkLockStatus();
+                this.setupForm();
+                this.setupInputEffects();
+            }
+
+            checkLockStatus() {
+                const lockUntil = localStorage.getItem(this.lockUntilKey);
+                if (lockUntil && Date.now() < parseInt(lockUntil)) {
+                    this.showLockMessage(lockUntil);
+                    return true;
+                }
+                return false;
+            }
+
+            showLockMessage(lockUntil) {
+                const remainingTime = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
+                const message = `Trop de tentatives échouées. Veuillez réessayer dans ${remainingTime} minute${remainingTime > 1 ? 's' : ''}.`;
+                
+                this.showNotification(message, 'error');
+                document.getElementById('loginBtn').disabled = true;
+                
+                setTimeout(() => {
+                    this.resetAttempts();
+                    document.getElementById('loginBtn').disabled = false;
+                    this.showNotification('Vous pouvez maintenant réessayer de vous connecter.', 'success');
+                }, parseInt(lockUntil) - Date.now());
+            }
+
+            setupForm() {
+                const form = document.getElementById('adminLoginForm');
+                const passwordInput = document.getElementById('password');
+                const loginBtn = document.getElementById('loginBtn');
+
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    if (this.isLoading) return;
+                    
+                    await this.handleLogin(passwordInput.value);
+                });
+
+                // Mettre à jour l'affichage des tentatives
+                this.updateAttemptsDisplay();
+
+                // Focus sur le champ mot de passe
+                passwordInput.focus();
+            }
+
+            setupInputEffects() {
+                const passwordInput = document.getElementById('password');
+                
+                passwordInput.addEventListener('input', () => {
+                    if (passwordInput.value.length > 0) {
+                        passwordInput.style.background = 'var(--white)';
+                    } else {
+                        passwordInput.style.background = '#fafafa';
+                    }
+                });
+            }
+
+            async handleLogin(password) {
+                if (this.checkLockStatus()) return;
+
+                this.setLoading(true);
+
+                // Simuler un délai de traitement
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                const hashedInput = this.hashPassword(password);
+                const storedHash = localStorage.getItem('adminPasswordHash') || this.hashPassword('1234');
+                const attempts = parseInt(localStorage.getItem(this.attemptsKey)) || 0;
+
+                console.log('Password entered:', password);
+                console.log('Hashed input:', hashedInput);
+                console.log('Stored hash:', storedHash);
+                console.log('Match:', hashedInput === storedHash);
+
+                if (hashedInput === storedHash) {
+                    this.onLoginSuccess();
+                } else {
+                    this.onLoginFailure(attempts);
+                }
+
+                this.setLoading(false);
+            }
+
+            setLoading(loading) {
+                this.isLoading = loading;
+                const loginBtn = document.getElementById('loginBtn');
+                const passwordInput = document.getElementById('password');
+
+                if (loading) {
+                    loginBtn.classList.add('loading');
+                    loginBtn.disabled = true;
+                    passwordInput.disabled = true;
+                } else {
+                    loginBtn.classList.remove('loading');
+                    loginBtn.disabled = false;
+                    passwordInput.disabled = false;
+                }
+            }
+
+            onLoginSuccess() {
+                this.resetAttempts();
+                
+                // Créer un token de session sécurisé
+                const sessionToken = this.generateSessionToken();
+                const sessionData = {
+                    token: sessionToken,
+                    expires: Date.now() + (2 * 60 * 60 * 1000), // 2 heures
+                    loginTime: new Date().toISOString()
+                };
+                
+                sessionStorage.setItem('adminSession', JSON.stringify(sessionData));
+                localStorage.setItem('adminAuthenticated', 'true');
+                
+                this.showNotification('Connexion réussie ! Redirection...', 'success');
+                
+                setTimeout(() => {
+                    console.log('Redirecting to dashboard...');
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            }
+
+            onLoginFailure(attempts) {
+                const newAttempts = attempts + 1;
+                localStorage.setItem(this.attemptsKey, newAttempts.toString());
+
+                if (newAttempts >= this.maxAttempts) {
+                    const lockUntil = Date.now() + this.lockTime;
+                    localStorage.setItem(this.lockUntilKey, lockUntil.toString());
+                    this.showLockMessage(lockUntil);
+                } else {
+                    this.updateAttemptsDisplay();
+                    const attemptsLeft = this.maxAttempts - newAttempts;
+                    this.showNotification(`Mot de passe incorrect. Tentatives restantes: ${attemptsLeft}`, 'error');
+                    
+                    // Secouer le formulaire
+                    this.shakeForm();
+                }
+            }
+
+            shakeForm() {
+                const form = document.getElementById('adminLoginForm');
+                form.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    form.style.animation = '';
+                }, 500);
+            }
+
+            updateAttemptsDisplay() {
+                const attempts = parseInt(localStorage.getItem(this.attemptsKey)) || 0;
+                const attemptsLeft = this.maxAttempts - attempts;
+                
+                if (attempts > 0) {
+                    document.getElementById('attemptsWarning').style.display = 'block';
+                    document.getElementById('attemptsLeft').textContent = attemptsLeft;
+                }
+            }
+
+            resetAttempts() {
+                localStorage.removeItem(this.attemptsKey);
+                localStorage.removeItem(this.lockUntilKey);
+                document.getElementById('attemptsWarning').style.display = 'none';
+            }
+
+            hashPassword(password) {
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    const char = password.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return hash.toString();
+            }
+
+            generateSessionToken() {
+                return 'token_' + Math.random().toString(36).substr(2) + Date.now().toString(36);
+            }
+
+            showNotification(message, type) {
+                // Créer une notification temporaire
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                const icons = {
+                    success: 'fas fa-check-circle',
+                    error: 'fas fa-exclamation-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    info: 'fas fa-info-circle'
+                };
+                
+                notification.innerHTML = `
+                    <i class="${icons[type] || icons.info}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-suppression après 4 secondes
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 4000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const auth = new SecureAuth();
+            auth.init();
+        });
+    </script>
+</body>
+</html>
